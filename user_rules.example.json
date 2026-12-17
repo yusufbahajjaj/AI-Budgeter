@@ -1,0 +1,7 @@
+{
+  "custom_categories": ["Family"],
+  "rules": [
+    {"match": "JOHN TAN", "category": "Family"},
+    {"match": "KOI THE", "category": "Food & Drink"}
+  ]
+}

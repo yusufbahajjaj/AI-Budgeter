@@ -34,3 +34,5 @@ Thumbs.db
 # Local data and outputs (optional)
 *.log
 output/
+
+user_rules.json
