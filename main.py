@@ -21,7 +21,7 @@ BASE_CATEGORIES = [
 ]
 
 RULES_FILE = "user_rules.json"  # personal rules; kept out of git (see .gitignore)
-MODEL_NAME_DEFAULT = "gemini-2.5-flash"
+MODEL_NAME_DEFAULT = "gemini-3.5-flash-lite"
 
 # System prompt: defines the AI's role, allowed categories, user rules and strict output format.
 # {CATEGORIES} and {USER_RULES} are filled in at runtime by build_system_prompt().
@@ -149,7 +149,8 @@ def categorize(client, transaction_text, rules):
             ),
         )
     except Exception as exc:  # network, quota, invalid key, etc.
-        return {"error": f"The AI service could not be reached ({type(exc).__name__}). Check your key and connection."}
+        detail = str(exc)[:300]  # show the real reason so problems are easy to diagnose
+        return {"error": f"The AI service call failed ({type(exc).__name__}): {detail}"}
 
     if not response.text:
         return {"error": "The AI returned an empty response. Please try again."}
