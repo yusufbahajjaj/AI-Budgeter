@@ -260,16 +260,34 @@ def save_transaction(conn, tx_date, result, raw_text):
     conn.commit()
 
 
-def split_date_prefix(line):
-    """If the line starts with a YYYY-MM-DD date, return (date, rest); otherwise (today, line)."""
-    match = re.match(r"^(\d{4}-\d{2}-\d{2})\s+(.*)$", line.strip())
+def parse_user_date(text):
+    """Convert DD-MM-YYYY, DD/MM/YYYY or YYYY-MM-DD text into an ISO date string, or None if it is not a real date."""
+    text = text.strip()
+    for pattern, day_first in ((r"(\d{1,2})[-/](\d{1,2})[-/](\d{4})", True), (r"(\d{4})-(\d{2})-(\d{2})", False)):
+        match = re.fullmatch(pattern, text)
+        if match:
+            first, second, third = (int(x) for x in match.groups())
+            day, month, year = (first, second, third) if day_first else (third, second, first)
+            try:
+                return date(year, month, day).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def find_date_prefix(line):
+    """If the line starts with a date, return (ISO date, rest of the line); otherwise return None."""
+    match = re.match(r"^(\S+)\s+(.+)$", line.strip())
     if match:
-        try:
-            date.fromisoformat(match.group(1))
-            return match.group(1), match.group(2)
-        except ValueError:
-            pass
-    return date.today().isoformat(), line
+        iso = parse_user_date(match.group(1))
+        if iso:
+            return iso, match.group(2)
+    return None
+
+
+def split_date_prefix(line):
+    """Return (ISO date, text): the date at the start of the line if there is one, otherwise today's date."""
+    return find_date_prefix(line) or (date.today().isoformat(), line)
 
 
 def valid_month(text):
@@ -447,7 +465,7 @@ def handle_command(conn, line, rules):
         print("  Spending:    months | summary [YYYY-MM] | list [YYYY-MM]")
         print("  Categories:  categories | addcat NAME [only] | delcat NAME | renamecat OLD = NEW")
         print("  Rules:       rules | addrule TEXT = CATEGORY | delrule NUMBER")
-        print("  Other:       quit.  Tip: start a line with a date to backdate it, e.g. 2026-11-05 GRAB* GRABFOOD 14.80")
+        print("  Other:       quit.  Tip: start a line with a date to backdate it, e.g. 05-11-2026 GRAB* GRABFOOD 14.80")
         print("  'only' makes a category rules-only, so the AI can never pick it (good for names like Family).")
     elif command == "months":
         show_months(conn)
