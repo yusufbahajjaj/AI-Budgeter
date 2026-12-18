@@ -1,10 +1,10 @@
 # AI Budget Categorizer
 
-An AI-powered tool that automatically categorizes bank transactions and shows your spending for each month. It is made for people who want to know where their money went at the end of the month without sorting every transaction by hand.
+An AI-powered tool that brings transactions from different banks into one place, categorizes them automatically, and shows your spending for each month. It is made for people who use more than one bank or card and want to see where their money went at the end of the month without sorting every transaction by hand.
 
 ## Problem Statement
 
-Working out where your money went means going through every transaction at the end of the month and sorting it by hand. Bank-provided categories are only partial, differ from bank to bank and cannot be customized, for example to mark a PayNow to a family member as "Family". This app reads the raw transaction text, uses AI to pick a category, learns your own rules, and keeps a monthly summary.
+Most people spend across several banks and cards, so seeing the whole month means checking each app and combining the results by hand. Banks do categorize transactions, but each bank only sees its own, uses its own fixed categories, and cannot be customized, for example to mark a PayNow to a family member as "Family". This app lets you put transactions from any bank in one place, uses AI to pick a category, learns your own categories and rules, and keeps a monthly summary.
 
 ## Technology Stack
 
@@ -118,10 +118,11 @@ If the AI is not sure about a transaction, it marks it with low confidence and a
 - **It depends on the Gemini service.** The free tier has limits and the service can be busy. The app retries and shows a clear message, but cannot categorize while the service is down.
 - **Singapore focus.** The prompt is tuned for Singapore merchants and may be less accurate for other countries.
 - **Categories are typed in the tables.** In the web interface, categories in the review and transaction tables are typed rather than chosen from a list. Unknown names are rejected on save.
-- **Manual input only.** Transactions are pasted in. There is no connection to a bank, and the data stays on your own computer.
+- **Manual input only.** Transactions from any bank can be pasted in, but there is no automatic connection to bank accounts. The data stays on your own computer.
 
 ## Future Improvements
 
-- **Phone app:** wrap the categorizer in an API and read bank notifications automatically on Android and iOS, so transactions are categorized as they happen.
+- **Run a local LLM:** use a model running on your own computer (for example through Ollama) so bank text never leaves your device, with no API limits and offline use. Compare its accuracy against Gemini first, or use it as a hybrid: saved rules, then the local model, and only a cloud model when unsure.
+- **Phone app:** wrap the categorizer in an API and read bank notifications automatically on Android and iOS, so transactions from every bank are categorized as they happen.
 - **Accuracy testing:** build a labelled set of transactions and measure accuracy after every prompt change, then use it to improve the system prompt.
 - **Import and export:** import statements from a CSV file and export the monthly summary.
